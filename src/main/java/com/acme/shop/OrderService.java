@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 
-/** Prices an order: line totals, a 10% bulk discount from 10 items, and free shipping over $50. */
+/** Prices an order: line totals, a 10% bulk discount above 10 items, and free shipping over $50. */
 public class OrderService {
 
     public record Line(String sku, int quantity, BigDecimal unitPrice) {
@@ -25,7 +25,7 @@ public class OrderService {
 
     public BigDecimal discount(List<Line> lines) {
         int items = lines.stream().mapToInt(Line::quantity).sum();
-        if (items >= BULK_THRESHOLD) {
+        if (items > BULK_THRESHOLD) {
             return subtotal(lines).multiply(BULK_DISCOUNT).setScale(2, RoundingMode.HALF_UP);
         }
         return BigDecimal.ZERO.setScale(2);
